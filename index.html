@@ -152,8 +152,9 @@ footer a:hover{color:var(--tx)}
 
   function fmtSize(b){
     if(!b&&b!==0) return "";
+    if(b<1024) return b+" بايت";
     var mb=b/1048576;
-    return (mb>=1? mb.toFixed(1) : (b/1024).toFixed(0)) + (mb>=1?" م.ب":" ك.ب");
+    return (mb>=1? mb.toFixed(1)+" م.ب" : Math.round(b/1024)+" ك.ب");
   }
   function fmtDate(iso){
     if(!iso) return "";
@@ -169,7 +170,8 @@ footer a:hover{color:var(--tx)}
   function render(items){
     if(!items.length){ emptyBox.hidden=false; return; }
     var top=items[0];
-    document.getElementById("latest-ver").textContent="v"+(top.version||top.file);
+    var vlab=(top.version&&top.version!==top.file)?("v"+top.version):top.file;
+    document.getElementById("latest-ver").textContent=vlab;
     document.getElementById("latest-code").textContent=top.code?("versionCode "+top.code):"";
     var meta=[];
     if(top.date) meta.push("<span>التاريخ: "+fmtDate(top.date)+"</span>");
@@ -184,7 +186,8 @@ footer a:hover{color:var(--tx)}
     var rest=items.slice(1);
     if(rest.length){
       listEl.innerHTML=rest.map(function(r){
-        return '<div class="row"><div><div class="v">v'+(r.version||r.file)+(r.code?" +"+r.code:"")+'</div>'+
+        var rv=(r.version&&r.version!==r.file)?("v"+r.version):r.file;
+        return '<div class="row"><div><div class="v">'+rv+(r.code?" +"+r.code:"")+'</div>'+
                '<div class="m">'+[fmtDate(r.date),fmtSize(r.size),r.notes].filter(Boolean).join(" · ")+'</div></div>'+
                '<a class="dl" href="'+fileUrl(r.file)+'" download>تحميل</a></div>';
       }).join("");
